@@ -14,10 +14,51 @@ Write-Host "========================================"
 
 Write-Host "`n[1/7] Checking Python..."
 
-python --version
+$BasePython = $null
+
+foreach ($Candidate in @("python", "py")) {
+
+    if (-not (Get-Command $Candidate -ErrorAction SilentlyContinue)) {
+        continue
+    }
+
+    try {
+
+        $DetectedPython = & $Candidate -c "import sys; print(sys.executable)" 2>$null
+
+        if ($LASTEXITCODE -eq 0 -and $DetectedPython) {
+
+            $DetectedPython = (
+                $DetectedPython | Select-Object -Last 1
+            ).Trim()
+
+            if (Test-Path -LiteralPath $DetectedPython -PathType Leaf) {
+
+                $BasePython = $DetectedPython
+
+                Write-Host "Python detected using: $Candidate"
+
+                break
+            }
+        }
+
+    } catch {
+
+        continue
+    }
+}
+
+if (-not $BasePython) {
+
+    throw "Python was not found. Install Python from https://www.python.org/downloads/ and ensure python or py is available."
+}
+
+Write-Host "Python executable: $BasePython"
+
+& $BasePython --version
 
 if ($LASTEXITCODE -ne 0) {
-    throw "Python is not available."
+    throw "Python execution failed."
 }
 
 # Step 2: Create virtual environment
@@ -26,7 +67,7 @@ Write-Host "`n[2/7] Checking virtual environment..."
 
 if (-not (Test-Path ".\.venv\Scripts\python.exe")) {
 
-    python -m venv .venv
+    & $BasePython -m venv .venv
 
     if ($LASTEXITCODE -ne 0) {
         throw "Virtual environment creation failed."
