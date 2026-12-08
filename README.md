@@ -168,6 +168,29 @@ Unblock-File -Path .\setup.ps1, .\run.ps1
 ```powershell
 .\setup.ps1 -DownloadChromeDriver
 ```
+### Automatic Python Detection
+
+The setup script automatically detects an available Python
+installation using either the `python` command or the `py`
+launcher.
+
+If the `python` command is unavailable or affected by a
+Windows PATH or Microsoft Store alias issue, the script
+automatically falls back to `py`.
+
+- Automatic Python executable detection
+- Python launcher fallback
+- No manual PATH modification required when either command works
+- Clear error message if Python is unavailable
+
+The Python launcher fallback was successfully tested on
+Windows with Python 3.14.0.
+
+
+
+
+
+
 
 The setup script automatically creates the virtual environment,
 installs dependencies, downloads a compatible ChromeDriver,
