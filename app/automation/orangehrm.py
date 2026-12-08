@@ -544,42 +544,113 @@ def extract_employees(driver):
 # Logout from OrangeHRM
 def logout(driver):
 
+    from selenium.common.exceptions import (
+        TimeoutException,
+        StaleElementReferenceException,
+        ElementClickInterceptedException,
+        ElementNotInteractableException
+    )
+
     logger.info("Starting logout process")
 
-    wait = WebDriverWait(driver, 15)
+    wait = WebDriverWait(
+        driver,
+        15,
+        ignored_exceptions=(StaleElementReferenceException,)
+    )
 
-    user_dropdown = wait.until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, ".oxd-userdropdown-tab")
+    logout_locators = [
+        (By.XPATH, "//a[normalize-space()='Logout']"),
+        (By.CSS_SELECTOR, "a[href*='/auth/logout']"),
+        (
+            By.XPATH,
+            "//*[contains(@class, 'oxd-userdropdown-link') "
+            "and normalize-space()='Logout']"
         )
-    )
+    ]
 
-    user_dropdown.click()
+    def find_logout_button(browser, clickable=True):
 
-    logger.info(
-        "User dropdown opened successfully"
-    )
+        for locator in logout_locators:
 
-    logout_button = wait.until(
-        EC.element_to_be_clickable(
-            (By.XPATH, "//a[normalize-space()='Logout']")
+            elements = browser.find_elements(*locator)
+
+            for element in elements:
+
+                try:
+
+                    if element.is_displayed():
+
+                        if not clickable or element.is_enabled():
+                            return element
+
+                except StaleElementReferenceException:
+                    continue
+
+        return False
+
+    max_attempts = 3
+
+    for attempt in range(1, max_attempts + 1):
+
+        logger.info(
+            f"Logout attempt {attempt}/{max_attempts}"
         )
-    )
 
-    logout_button.click()
+        try:
 
-    wait.until(
-        EC.url_contains("/auth/login")
-    )
+            if "/auth/login" not in driver.current_url:
 
-    wait.until(
-        EC.visibility_of_element_located(
-            (By.NAME, "username")
-        )
-    )
+                if not find_logout_button(driver, clickable=False):
 
-    logger.info("Logout successful")
+                    user_dropdown = wait.until(
+                        EC.element_to_be_clickable(
+                            (By.CSS_SELECTOR, ".oxd-userdropdown-tab")
+                        )
+                    )
 
+                    user_dropdown.click()
+
+                    logger.info("User dropdown clicked")
+
+                logout_button = wait.until(find_logout_button)
+
+                logger.info("Logout button detected")
+
+                logout_button.click()
+
+                logger.info("Logout button clicked")
+
+            confirmation_wait = WebDriverWait(driver, 25)
+
+            confirmation_wait.until(
+                EC.url_contains("/auth/login")
+            )
+
+            confirmation_wait.until(
+                EC.visibility_of_element_located(
+                    (By.NAME, "username")
+                )
+            )
+
+            logger.info("Logout successful")
+
+            return
+
+        except (
+            TimeoutException,
+            StaleElementReferenceException,
+            ElementClickInterceptedException,
+            ElementNotInteractableException
+        ) as error:
+
+            logger.warning(
+                f"Logout attempt {attempt} failed: "
+                f"{type(error).__name__}"
+            )
+
+            if attempt == max_attempts:
+                raise
 
 # PART 7 - Reusable automation function
 def run_automation(
