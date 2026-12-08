@@ -1,5 +1,5 @@
 # Smart HRM Automation Dashboard
-
+[![HRM Automation CI](https://github.com/Shiva-Pandey7/smart-hrm-automation-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shiva-Pandey7/smart-hrm-automation-dashboard/actions/workflows/ci.yml)
 A Python-powered web automation dashboard that automates employee management workflows on the OrangeHRM demo platform using Selenium WebDriver and FastAPI.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
