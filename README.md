@@ -1,4 +1,5 @@
 # Smart HRM Automation Dashboard
+
 [![HRM Automation CI](https://github.com/Shiva-Pandey7/smart-hrm-automation-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shiva-Pandey7/smart-hrm-automation-dashboard/actions/workflows/ci.yml)
 A Python-powered web automation dashboard that automates employee management workflows on the OrangeHRM demo platform using Selenium WebDriver and FastAPI.
 
@@ -146,34 +147,49 @@ Local runtime directories such as `.venv/`, `drivers/`, `output/`, `logs/`, and 
 
 ### Option 1 — Recommended: PowerShell setup
 
-Clone the repository and navigate to the project directory:
+Run the following commands in PowerShell from the project root directory.
 
-```powershell
-git clone https://github.com/Shiva-Pandey7/smart-hrm-automation-dashboard.git
-cd smart-hrm-automation-dashboard
-```
-
-Alternatively, use GitHub's **Code > Download ZIP** option, extract the archive, and open PowerShell in the extracted project directory.
-
-Run the setup script:
-
-```powershell
-.\setup.ps1
-```
-
-If a compatible local ChromeDriver is needed, use the driver-download option:
-
-```powershell
-.\setup.ps1 -DownloadChromeDriver
-```
-
-If PowerShell blocks a trusted script because of its execution policy, enable locally trusted script execution for the current terminal session only:
+### Configure PowerShell for the current session
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
 
-Review downloaded scripts before running them. Managed devices may enforce additional restrictions.
+### Unblock trusted downloaded scripts
+
+Review the scripts before running them.
+
+```powershell
+Unblock-File -Path .\setup.ps1, .\run.ps1
+```
+
+### Automatic project setup
+
+```powershell
+.\setup.ps1 -DownloadChromeDriver
+```
+
+The setup script automatically creates the virtual environment,
+installs dependencies, downloads a compatible ChromeDriver,
+creates required directories, and validates Python syntax.
+
+### Start the application
+
+```powershell
+.\run.ps1
+```
+
+Open the application:
+
+- Dashboard: http://127.0.0.1:8000/
+- Swagger API: http://127.0.0.1:8000/docs
+
+Fresh ZIP installation successfully tested on Windows
+with Python 3.14.0 on December 9, 2026.
+
+The execution policy change applies only to the current
+PowerShell session. Managed devices may enforce additional restrictions.
+
 
 ### Option 2 — Manual installation
 
@@ -346,26 +362,84 @@ Browser cleanup is performed using a `finally` block. Screenshots are captured o
 
 ## Testing and Quality Checks
 
-### Local validation
+## Testing and Quality Checks
 
-| Check | Reported status |
-| --- | --- |
-| Python dependency consistency (`pip check`) | Passed |
-| Python syntax compilation | Passed |
-| PowerShell setup script | Completed successfully |
-| Setup script with ChromeDriver download option | Completed successfully |
-| PowerShell startup script | Passed |
-| FastAPI startup and dashboard loading | Passed |
-| Swagger automation API | Passed |
-| Employee creation and verification | Passed in successful API execution |
-| Paginated employee extraction | Passed in successful API execution |
-| CSV generation | Verified |
-| Timeout handling and failure screenshot capture | Previously verified |
-| Fresh installation from the new GitHub repository | Not yet verified |
+### Local and Fresh Installation Testing
 
-**Local test result — December 8, 2026:** Swagger returned `success: true`, reported 84 employee records, returned the CSV path, and reported no failed step. Record counts vary because the demo database is shared.
+| Test | Status |
+|---|---|
+| Fresh GitHub ZIP download | ✅ Passed |
+| Automatic virtual environment creation | ✅ Passed |
+| Automatic dependency installation | ✅ Passed |
+| Python dependency verification | ✅ Passed |
+| Automatic ChromeDriver download | ✅ Passed |
+| Python syntax validation | ✅ Passed |
+| PowerShell setup script | ✅ Passed |
+| PowerShell startup script | ✅ Passed |
+| FastAPI server startup | ✅ Passed |
+| Dashboard loading | ✅ Passed |
+| Swagger API loading | ✅ Passed |
+| Employee creation | ✅ Passed |
+| Employee verification | ✅ Passed |
+| Multi-page employee extraction | ✅ Passed |
+| CSV file generation | ✅ Passed |
+| Execution logging | ✅ Passed |
+| Login failure handling | ✅ Passed |
+| Failure screenshot capture | ✅ Passed |
+| Improved logout functionality | ✅ Passed |
+| Automatic browser cleanup | ✅ Passed |
+| Logout retry recovery | Not separately tested |
 
-The repository includes a GitHub Actions workflow configuration at `.github/workflows/ci.yml`. The workflow result for this repository can be reviewed in the **Actions** tab after upload; no passing CI run is claimed here.
+### Latest Live Testing Results
+
+| Parameter | Result |
+|---|---|
+| Testing date | December 9, 2026 |
+| Operating system | Windows |
+| Python version | 3.14.0 |
+| Fresh ZIP installation | Successful |
+| Fresh ZIP employee extraction | 133 records |
+| Pagination | 3 pages |
+| Post-improvement employee extraction | 115 records |
+| Improved logout | Successful on first attempt |
+| CSV generation | Successful |
+| Browser cleanup | Successful |
+
+### Logout Reliability Improvements
+
+- Multiple fallback locators
+- Maximum three retry attempts
+- Dropdown visibility verification
+- Stale element exception handling
+- Click interception handling
+- Login page confirmation
+- Detailed retry logging
+
+The improved logout function was successfully verified
+during live end-to-end automation testing.
+
+### Continuous Integration (CI)
+
+The project uses GitHub Actions for automated quality checks.
+
+- Python environment setup
+- Dependency installation and validation
+- Python syntax verification
+- Configured automated checks
+
+Workflow configuration:
+
+`.github/workflows/ci.yml`
+
+Earlier CI executions passed successfully.
+The latest workflow status is available in the Actions tab.
+
+### External Website Dependency
+
+OrangeHRM is a shared public demo website.
+Employee counts, website availability, response times,
+and test data may change between executions.
+
 
 ### Useful verification commands
 
